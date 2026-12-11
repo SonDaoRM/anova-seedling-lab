@@ -824,7 +824,8 @@ syncLab(); renderAll(); makeQuiz();
     if(MAP[s])return MAP[s];
     var c=parseRGB(s); if(!c)return v;
     var L=(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;
-    if(L>0.84)return '#26231d';
+    if(L>0.92)return '#2a2620';
+    if(L>0.84)return '#3d382f';
     if(L<0.16)return '#ece6d6';
     return v;
   }
