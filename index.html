@@ -20,6 +20,10 @@ html[data-theme="dark"] #mathp .tag.est{background:#5a4a1c;color:#f4ecd6}
 html[data-theme="dark"] #mbtns button{background:#2b2721;color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 html[data-theme="dark"] #mread>div{background:#232019;border-color:var(--ink)}
 html[data-theme="dark"] #mplot{background:#1a1815;border-color:var(--ink)}
+html[data-theme="dark"] .panel{background:#232019;color:#ece6d6;border-color:#ece6d6;box-shadow:3px 3px 0 #6f6a62}
+html[data-theme="dark"] .qpanel{background:#232019;color:#ece6d6;border-color:#ece6d6}
+html[data-theme="dark"] .srow label{color:#c9c3b4}
+html[data-theme="dark"] .made-with{color:#a8a294}
 html[data-theme="dark"] body{background-color:#1d1c19;color:#ece6d6;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .85  0 0 0 0 .82  0 0 0 0 .74  .07 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>")}
 #sondaThemeBtn{background:#fbfaf3;color:#231e16;border-color:#231e16}
@@ -29,7 +33,7 @@ html[data-theme="dark"] #sondaThemeBtn{background:#2a2823;color:#ece6d6;border-c
 
 <script>
 /* theme before first paint: no flash of the wrong palette */
-(function(){try{var t=localStorage.getItem('sonda-theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();
+(function(){try{var k='fourier-theme',t=localStorage.getItem(k);if(t!=='dark'&&t!=='light'){var o=localStorage.getItem('sonda-theme');if(o==='dark'||o==='light'){t=o;localStorage.setItem(k,o);}}if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();
 </script>
 </head>
 <body>
@@ -803,9 +807,11 @@ window.renderAll = renderAll;
 syncLab(); renderAll(); makeQuiz();
 </script>
 <script>
-
 (function(){
   var MAP={"#231e16": "#ece6d6", "#f2efe7": "#1d1c19", "#857d6e": "#a8a294", "#ddd6c8": "#403d36", "#4e4a18": "#8b8134", "#4a2219": "#8f5340", "#1f4034": "#3f7d61", "#1c2948": "#46618f", "#4b2430": "#8f5766", "#55504a": "#9a938a", "#3d3935": "#8a837a", "#272421": "#6f6a62", "#eef0f0": "#d8dcdd", "#c6ccce": "#aeb5b7", "#8f989b": "#828b8e", "#e4f2f4": "#c6dade", "#c4dfe4": "#a6c4ca", "#97b9c0": "#88a9b0", "#fbfaf3": "#e6e1d1", "#e3e0d2": "#cac5b6", "#bdb8a6": "#a5a091", "#41538f": "#26314f", "#000000": "#ece6d6", "#000": "#ece6d6", "#111": "#ece6d6", "#fff4d6": "#2b2721", "#fffaf0": "#262218", "#ffe08a": "#5a4a1c", "#bfe6c8": "#2b4a36", "#fff": "#26231d", "#ffffff": "#26231d", "#e9e3d3": "#2a2620", "#cfc8b8": "#3a352c", "#d9d2c0": "#3a352c"};
+  var PMAP={'#55504a':'#c9c3b4','#231e16':'#ece6d6','#ddd6c8':'#4a443a','#cfc8b8':'#4a443a',
+            '#e9e3d3':'#3a352c','#f2efe7':'#2a2620','#857d6e':'#bdb6a6',
+            '#5a82c6':'#8fb3ff','#cf5038':'#ff8a72','#71b693':'#8fe0bb','#fbfaf3':'#2a2620','#ffffff':'#2a2620'};
   function dark(){return document.documentElement.getAttribute('data-theme')==='dark';}
   function parseRGB(v){
     var s=String(v).trim().toLowerCase();
@@ -817,10 +823,11 @@ syncLab(); renderAll(); makeQuiz();
     if(s==='black')return [0,0,0];
     return null;
   }
-  function m(v){
+  function m(v,tbl){
     if(typeof v!=='string')return v;
     var s=v.trim().toLowerCase();
     if(!dark())return v;
+    if(tbl&&tbl[s])return tbl[s];
     if(MAP[s])return MAP[s];
     var c=parseRGB(s); if(!c)return v;
     var L=(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;
@@ -832,24 +839,26 @@ syncLab(); renderAll(); makeQuiz();
   function applyAll(){
     var roots=Array.prototype.slice.call(document.querySelectorAll('svg'));
     if(!roots.length)return;
-    var els=[];
-    roots.forEach(function(r){ els.push(r); els=els.concat(Array.prototype.slice.call(r.querySelectorAll('*'))); });
-    for(var i=0;i<els.length;i++){
-      var el=els[i]; if(!el.getAttribute)continue;
-      ['fill','stroke','stop-color'].forEach(function(a){
-        var cur=el.getAttribute(a); if(cur===null)return;
-        el.__sonda=el.__sonda||{};
-        if(!(a in el.__sonda))el.__sonda[a]=cur;
-        var want=m(el.__sonda[a]);
-        if(el.getAttribute(a)!==want)el.setAttribute(a,want);
-      });
-      var st=el.getAttribute('style');
-      if(st&&/fill\s*:|stroke\s*:/.test(st)){
-        if(!el.__sondaStyle)el.__sondaStyle=st;
-        var want2=el.__sondaStyle.replace(/(fill|stroke)\s*:\s*(#[0-9a-fA-F]{3,8})/g,function(mm,prop,c){return prop+':'+m(c);});
-        if(el.getAttribute('style')!==want2)el.setAttribute('style',want2);
+    roots.forEach(function(root){
+      var tbl=(root.classList&&root.classList.contains('lab'))?PMAP:MAP;
+      var els=[root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+      for(var i=0;i<els.length;i++){
+        var el=els[i]; if(!el.getAttribute)continue;
+        ['fill','stroke','stop-color'].forEach(function(a){
+          var cur=el.getAttribute(a); if(cur===null)return;
+          el.__sonda=el.__sonda||{};
+          if(!(a in el.__sonda))el.__sonda[a]=cur;
+          var want=m(el.__sonda[a],tbl);
+          if(el.getAttribute(a)!==want)el.setAttribute(a,want);
+        });
+        var st=el.getAttribute('style');
+        if(st&&/fill\s*:|stroke\s*:/.test(st)){
+          if(!el.__sondaStyle)el.__sondaStyle=st;
+          var want2=el.__sondaStyle.replace(/(fill|stroke)\s*:\s*(#[0-9a-fA-F]{3,8})/g,function(mm,prop,c){return prop+':'+m(c,tbl);});
+          if(el.getAttribute('style')!==want2)el.setAttribute('style',want2);
+        }
       }
-    }
+    });
   }
   window.sondaSvgTheme=applyAll;
   if(window.MutationObserver){
@@ -858,13 +867,11 @@ syncLab(); renderAll(); makeQuiz();
   }
   applyAll();
 })();
-
-window.onThemeChange=function(){window.sondaSvgTheme&&window.sondaSvgTheme();};
 </script>
 
 <script>
 (function(){
-  var KEY='sonda-theme', root=document.documentElement;
+  var KEY='fourier-theme', root=document.documentElement;
   function isDark(){return root.getAttribute('data-theme')==='dark';}
   var MAP={
     '#111':'#e9ecf2','#000':'#e9ecf2','#1a1a1a':'#e9ecf2','#222':'#e0e5ee','#333':'#d3dae5','#444':'#c6cdda',
